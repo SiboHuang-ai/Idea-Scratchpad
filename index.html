@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Project whiteboards for ideas, sticky notes, and bubble maps.">
+  <title>Idea Drop — Infinite project whiteboards</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <button class="brand" id="homeButton" type="button" aria-label="Go to your whiteboards">
+      <span class="brand-mark" aria-hidden="true">✦</span><span>Idea Drop</span>
+    </button>
+    <div class="header-actions">
+      <label class="search-box">
+        <span aria-hidden="true">⌕</span>
+        <span class="sr-only">Search</span>
+        <input id="searchInput" type="search" placeholder="Search whiteboards..." autocomplete="off" list="searchSuggestions">
+        <datalist id="searchSuggestions"></datalist>
+        <kbd>⌘ K</kbd>
+      </label>
+      <button class="primary-button" id="mainAddButton" type="button"><span aria-hidden="true">＋</span> New whiteboard</button>
+    </div>
+  </header>
+
+  <main id="homeView" class="home-view">
+    <section class="home-hero">
+      <p class="eyebrow">YOUR PROJECT SPACE</p>
+      <h1>Every big idea gets<br><em>room to grow.</em></h1>
+      <p>Create a whiteboard for each project. Add sticky-note groups, map connected thoughts, and move everything wherever it makes sense.</p>
+      <button class="primary-button hero-button" id="heroAddBoard" type="button">＋ Add a whiteboard</button>
+    </section>
+    <section class="projects-section">
+      <div class="section-heading">
+        <div><p class="eyebrow">YOUR WHITEBOARDS</p><h2>Pick up where you left off</h2></div>
+        <select id="projectSort" aria-label="Sort whiteboards">
+          <option value="recent">Recently opened</option><option value="oldest">Oldest</option><option value="az">Name A–Z</option>
+        </select>
+      </div>
+      <div id="projectGrid" class="project-grid"></div>
+    </section>
+  </main>
+
+  <main id="boardView" class="board-view" hidden>
+    <div class="board-toolbar">
+      <button id="backButton" class="ghost-button" type="button">← Whiteboards</button>
+      <div class="board-identity"><span class="status-dot"></span><div><h1 id="boardName"></h1><p>Saved automatically</p></div></div>
+      <div class="board-actions">
+        <label class="visual-picker">
+          <span aria-hidden="true">◉</span>
+          <span class="sr-only">Add a visual</span>
+          <select id="visualSelect" aria-label="Choose a visual to add">
+            <option value="">Add visual...</option>
+            <option value="map">Bubble map</option>
+            <option value="venn">Venn diagram</option>
+            <option value="flow">Flowchart</option>
+          </select>
+        </label>
+        <button id="addGroupButton" class="primary-button" type="button">＋ Add group</button>
+      </div>
+    </div>
+    <div class="canvas-shell" id="canvasShell">
+      <div class="canvas-space" id="canvasSpace"><div class="canvas" id="canvas" aria-label="Infinite project whiteboard"></div></div>
+      <div class="zoom-controls" aria-label="Whiteboard zoom controls">
+        <button id="zoomOut" type="button" aria-label="Zoom out">−</button>
+        <output id="zoomLevel">100%</output>
+        <button id="zoomIn" type="button" aria-label="Zoom in">＋</button>
+        <button id="zoomFit" class="fit-button" type="button">Fit board</button>
+        <button id="zoomReset" class="fit-button" type="button">100%</button>
+      </div>
+      <div class="canvas-tip">Drag to move • Scroll to explore • The board expands as you go</div>
+    </div>
+  </main>
+
+  <dialog id="whiteboardDialog">
+    <form method="dialog" id="whiteboardForm">
+      <button class="close-button" value="cancel" type="submit" formnovalidate aria-label="Close">×</button>
+      <p class="eyebrow">NEW PROJECT</p><h2>Name your whiteboard</h2>
+      <p>Use one board for each project or plan.</p>
+      <label>Whiteboard name<input id="whiteboardNameInput" maxlength="40" placeholder="e.g. School festival plan" required></label>
+      <button class="primary-button full-button" value="default" type="submit">Create whiteboard →</button>
+    </form>
+  </dialog>
+
+  <dialog id="groupDialog">
+    <form method="dialog" id="groupForm">
+      <button class="close-button" value="cancel" type="submit" formnovalidate aria-label="Close">×</button>
+      <p class="eyebrow">NEW STICKY NOTE</p><h2>Name your group</h2>
+      <p>It will appear in a free space on your board.</p>
+      <label>Group name<input id="groupNameInput" maxlength="32" placeholder="e.g. Tasks to finish" required></label>
+      <div id="colorChoices" class="color-choices" aria-label="Choose a color"></div>
+      <button class="primary-button full-button" value="default" type="submit">Add to whiteboard →</button>
+    </form>
+  </dialog>
+
+  <template id="noteTemplate">
+    <article class="sticky-note board-item">
+      <div class="tape" aria-hidden="true"></div>
+      <header class="drag-handle note-header">
+        <span class="drag-grip" aria-hidden="true">⠿</span>
+        <div><h2 class="note-title"></h2><span class="idea-count"></span></div>
+        <button class="delete-item" type="button" aria-label="Delete group">×</button>
+      </header>
+      <label class="note-search"><span aria-hidden="true">⌕</span><span class="sr-only">Search ideas in this group</span><input type="search" placeholder="Search this group..."></label>
+      <div class="note-sort-row">
+        <select class="idea-sort" aria-label="Sort ideas"><option value="manual">Sort ideas</option><option value="importance">Most important</option><option value="az">A–Z</option><option value="recent">Newest</option></select>
+      </div>
+      <ul class="idea-list"></ul>
+      <form class="idea-form"><label class="sr-only">Add an idea</label><input maxlength="100" placeholder="Type an idea..." required><button type="submit" aria-label="Add idea">＋</button></form>
+    </article>
+  </template>
+
+  <template id="mapTemplate">
+    <article class="bubble-map board-item">
+      <header class="drag-handle map-header"><span class="drag-grip">⠿</span><strong>Bubble map</strong><button class="delete-item" type="button" aria-label="Delete bubble map">×</button></header>
+      <div class="bubbles"><input class="center-bubble" value="Main idea" aria-label="Main idea"><div class="bubble-children"></div></div>
+      <button class="add-bubble" type="button">＋ Add bubble</button>
+    </article>
+  </template>
+
+  <template id="vennTemplate">
+    <article class="diagram-card venn-card board-item">
+      <header class="drag-handle map-header"><span class="drag-grip">⠿</span><strong>Venn diagram</strong><button class="delete-item" type="button" aria-label="Delete Venn diagram">×</button></header>
+      <div class="venn-body"><div class="venn-circle circle-a"><input value="Idea A" aria-label="First idea"></div><div class="venn-circle circle-b"><input value="Idea B" aria-label="Second idea"></div><input class="overlap-label" value="Both" aria-label="Shared qualities"></div>
+    </article>
+  </template>
+
+  <template id="flowTemplate">
+    <article class="diagram-card flow-card board-item">
+      <header class="drag-handle map-header"><span class="drag-grip">⠿</span><strong>Flowchart</strong><button class="delete-item" type="button" aria-label="Delete flowchart">×</button></header>
+      <div class="flow-body"></div>
+      <button class="add-step" type="button">＋ Add step</button>
+    </article>
+  </template>
+
+  <script src="script.js"></script>
+</body>
+</html>
